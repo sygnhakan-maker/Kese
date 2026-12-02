@@ -1400,7 +1400,7 @@
       const gun = g.gun || 15;
       const paidThis = (g.odendi_aylar || []).includes(thisYm);
       if (paidThis) {
-        add(thisYm, { vade: C.dueDate(thisYm, gun), durum: 'odendi', cat: 'ELDEN', eldenId: g.id, banka: '', hesap: 'Elden borç', aciklama: g.ad, tutar: Number(g.tutar) || 0, thisMonth: true });
+        add(thisYm, { vade: C.dueDate(thisYm, gun), durum: 'odendi', cat: 'ELDEN', eldenId: g.id, banka: '', hesap: 'Elden borç', aciklama: g.ad, tutar: C.giderTutar(g, thisYm), thisMonth: true });
       }
       let rem = Math.max(0, Number(g.kalan) || 0);
       const stepAmt = Math.max(0.01, Number(g.tutar) || rem || 1);
@@ -3964,6 +3964,9 @@
         if (!ok) return;
         const snap = JSON.stringify(db);
         const ym = C.ymOf(now());
+        const alreadyPaid = (g.odendi_aylar || []).includes(ym) ? C.giderTutar(g, ym) : 0;
+        g.odeme_tutarlari = g.odeme_tutarlari || {};
+        g.odeme_tutarlari[ym] = C.r2(alreadyPaid + rem);
         g.kalan = 0;
         if (!Array.isArray(g.odendi_aylar)) g.odendi_aylar = [];
         if (!g.odendi_aylar.includes(ym)) g.odendi_aylar.push(ym);
